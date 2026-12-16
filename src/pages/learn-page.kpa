@@ -1,144 +1,125 @@
 [template]
-  <article class="site-page">
-    <section class="site-page__hero">
-      <div class="koppa-container site-page__hero-copy">
-        <p class="koppa-eyebrow">Learn</p>
-        <h1 class="site-page__title">Start building with a clear path.</h1>
-        <p class="site-page__lead">
-          Choose the first step that matches your goal: install the framework,
-          build your first Component, understand the model, or move into examples.
-        </p>
-      </div>
-    </section>
-
-    <section class="site-page__section">
-      <div class="koppa-container koppa-grid koppa-grid--3">
-        <article loop="item in startPaths" class="koppa-card koppa-card--quiet">
-          <p class="koppa-eyebrow">{{ item.kicker }}</p>
-          <h2>{{ item.title }}</h2>
-          <p class="koppa-text-muted">{{ item.body }}</p>
-          <a class="koppa-link" :href="item.href" :data-route="item.href">{{ item.linkLabel }}</a>
-        </article>
-      </div>
-    </section>
-
-    <section class="site-page__section">
-      <div class="koppa-container koppa-stack">
-        <div class="home-section__header">
-          <p class="koppa-eyebrow">Learning Paths</p>
-          <h2 class="home-section__title">Move from product promise to working code.</h2>
-          <p class="koppa-text-muted">
-            The documentation goes deeper when you need implementation detail.
-            Start with the path closest to what you are trying to build.
-          </p>
-        </div>
-
-        <div class="koppa-grid koppa-grid--3">
-          <article loop="item in docsAreas" class="koppa-card koppa-card--quiet">
-            <p class="koppa-eyebrow">{{ item.kicker }}</p>
-            <h2>{{ item.title }}</h2>
-            <p class="koppa-text-muted">{{ item.body }}</p>
-            <a class="koppa-link" :href="item.href" :data-route="item.href">{{ item.linkLabel }}</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="site-page__section">
-      <div class="koppa-container site-learn__grid">
-        <div class="koppa-card">
-          <p class="koppa-eyebrow">Documentation Topics</p>
-          <h2>Explore the technical guide by topic.</h2>
-          <div class="site-learn__nav-tree">
-            <div loop="item in docsItems" class="site-learn__nav-group">
-              <a class="site-learn__nav-link" :href="item.href" :data-route="item.href">
-                {{ item.label }}
-              </a>
-              <div if="item.children.length" class="site-learn__nav-children">
-                <a
-                  loop="child in item.children"
-                  class="site-learn__nav-child"
-                  :href="child.href"
-                  :data-route="child.href"
-                >
-                  {{ child.label }}
-                </a>
-              </div>
-            </div>
+  <main class="site-page site-learn">
+    <section class="site-learn__start" aria-labelledby="setup">
+      <header class="site-learn__masthead">
+        <p class="koppa-eyebrow">Getting started</p>
+        <h1 id="setup" tabindex="-1" class="site-page__title">Build your first <em>KoppaJS app.</em></h1>
+        <p class="site-learn__requirement">Use Node.js 22.12.0+ with npm.</p>
+        <nav class="section-jumps" aria-label="Get started sections">
+          <a href="/learn#setup" data-route="/learn#setup">Setup</a>
+          <a href="/learn#starter-heading" data-route="/learn#starter-heading">Starters</a>
+          <a href="/learn#topics-heading" data-route="/learn#topics-heading">All topics</a>
+        </nav>
+        <img class="site-learn__fork" width="960" height="480"
+          src="/visuals/starter-fork-480.webp"
+          srcset="/visuals/starter-fork-480.webp 480w, /visuals/starter-fork-960.webp 960w"
+          sizes="(max-width: 799px) 40vw, min(32vw, 380px)"
+          alt="One project folder branches into the single-view Minimal starter and the multi-view Router starter." />
+      </header>
+      <div class="site-learn__commands">
+        <section>
+          <h2>Create a project</h2>
+          <install-command></install-command>
+          <p>If npm asks to install <code>create-koppajs</code>, type <kbd>y</kbd>.</p>
+          <p class="starter-prompt" id="starter-prompt">At “Starter template”, choose one:</p>
+          <ul class="starter-options" aria-labelledby="starter-prompt">
+            <li><strong>Minimal</strong> <span>One view</span> <span>Press <kbd>Enter</kbd></span></li>
+            <li><strong>Router</strong> <span>Multiple views</span> <span>Type <kbd>router</kbd></span></li>
+          </ul>
+        </section>
+        <section>
+          <h2>Start the dev server</h2>
+          <div class="startup-commands koppa-code-block">
+            <code>cd my-app
+npm install
+npm run dev</code>
+            <span id="startup-label" hidden>Startup commands:</span>
+            <button type="button" id="copy-startup" class="koppa-copy-button" title="Copy startup commands"
+              aria-live="polite" aria-labelledby="startup-label copy-startup">Copy</button>
           </div>
-        </div>
-
-        <div class="koppa-stack">
-          <aside class="koppa-card koppa-card--quiet">
-            <p class="koppa-eyebrow">Reading Order</p>
-            <ol class="koppa-list">
-              <li>Install the baseline and render a first Component.</li>
-              <li>Read core concepts to understand how KoppaJS structures UI work.</li>
-              <li>Add routing and tooling knowledge when the product surface grows.</li>
-              <li>Use examples, packages, and migration notes for real application shape.</li>
-            </ol>
-          </aside>
-
-          <aside class="koppa-card koppa-card--quiet">
-            <p class="koppa-eyebrow">Product And Docs</p>
-            <ul class="koppa-list">
-              <li>The website explains why KoppaJS is worth evaluating.</li>
-              <li>The docs explain how the framework works in code.</li>
-              <li>Use this page when you know the outcome but not the next technical step.</li>
-            </ul>
-          </aside>
-        </div>
+          <p>Open the local URL Vite prints. Press <strong>+</strong> to see the count change from 0 to 1.</p>
+        </section>
       </div>
     </section>
-  </article>
+    <nav class="site-learn__paths" aria-label="Learning path">
+      <a loop="item in startPaths" class="site-learn__step" :href="item.href" :data-route="item.href">
+        <span class="site-learn__number" aria-hidden="true">{{ item.number }}</span>
+        <div>
+          <h2>{{ item.title }}</h2>
+          <p>{{ item.body }}</p>
+        </div>
+        <span class="site-learn__arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+    <section class="starter-comparison" aria-labelledby="starter-heading">
+      <header>
+        <h2 id="starter-heading" tabindex="-1">Choose a starter</h2>
+        <p>Both starters include Core, the Vite plugin, TypeScript and a counter. Only Router adds navigation. To try your first edit, open <code>src/counter-component.kpa</code>, change <code>count: 0</code> to <code>count: 5</code> and save. Press <strong>+</strong> to see 6.</p>
+      </header>
+      <figure loop="item in starters" class="starter-preview">
+        <a class="starter-shot" :href="item.preview.full" :aria-label="'Open ' + item.title + ' desktop screenshot (new tab)'" target="_blank" rel="noreferrer">
+          <picture>
+            <source :media="item.preview.narrow.media" :srcset="item.preview.narrow.src"
+              :width="item.preview.narrow.width" :height="item.preview.narrow.height" />
+            <img width="1200" height="800" loading="lazy" decoding="async"
+              sizes="auto, (max-width: 799px) 94vw, min(44vw, 600px)"
+              :srcset="item.preview.srcset" :src="item.preview.src" :alt="item.preview.alt" />
+          </picture>
+          <span>Open desktop screenshot <span aria-hidden="true">↗</span></span>
+        </a>
+        <figcaption>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.summary }}</p>
+          <a class="koppa-link" :href="item.href" :data-route="item.href">{{ item.link }} <span aria-hidden="true">→</span></a>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="site-learn__topics">
+      <h2 id="topics-heading" tabindex="-1">Explore by topic</h2>
+      <nav class="site-learn__nav-tree" aria-label="Documentation topics">
+        <div loop="item in docsItems" class="site-learn__nav-group">
+          <a class="site-learn__nav-link" :href="item.href" :data-route="item.href">{{ item.label }} <span aria-hidden="true">→</span></a>
+          <div if="item.children.length" class="site-learn__nav-children">
+            <a loop="child in item.children" :href="child.href" :data-route="child.href">{{ child.label }}</a>
+          </div>
+          <p if="!item.children.length">{{ item.description }}</p>
+        </div>
+      </nav>
+    </section>
+  </main>
 [/template]
 
 [ts]
-  import {
-    getDocumentationNavigationItems,
-    getDocumentationRouteMap,
-  } from "koppajs-documentation/routes";
+  import { getDocumentationNavigationItems, getDocumentationRouteMap } from "koppajs-documentation/routes";
+
+  import { starterExamples } from "../site-content";
+
+  const routes = getDocumentationRouteMap();
 
   return {
     state: {
-      docsItems: [],
-      docsAreas: [],
-      startPaths: [],
-    },
-    created() {
-      const routeMap = getDocumentationRouteMap();
-
-      this.docsItems = getDocumentationNavigationItems();
-      this.docsAreas = this.docsItems.map((item) => ({
-        kicker: `${item.children.length} topic${item.children.length === 1 ? "" : "s"}`,
-        title: item.label,
-        body: item.description,
-        href: item.children[0]?.href ?? item.href,
-        linkLabel: item.children.length ? "Open topic" : "Open page",
-      }));
-      this.startPaths = [
+      docsItems: getDocumentationNavigationItems(),
+      starters: starterExamples.map((item) => ({ ...item, href: routes[item.guide] })),
+      startPaths: [
         {
-          kicker: "Start",
-          title: "Install and render a Component",
-          body: "Get the supported baseline running and see KoppaJS on screen before adding routing or extra packages.",
-          href: routeMap["/getting-started/installation"] ?? "/docs/getting-started/installation",
-          linkLabel: "Open installation",
+          number: "01",
+          title: "Open installation",
+          body: "Check requirements or follow the pnpm alternative.",
+          href: routes["/getting-started/installation"],
         },
         {
-          kicker: "Understand",
-          title: "Learn the component model",
-          body: "Read how Components, templates, state, props, events, slots, and lifecycle fit together.",
-          href: routeMap["/core-concepts/components"] ?? "/docs/core-concepts/components",
-          linkLabel: "Open components",
+          number: "02",
+          title: "First component",
+          body: "See how the starter registers the counter and handles a click.",
+          href: routes["/getting-started/first-component"],
         },
         {
-          kicker: "Build",
-          title: "Move into examples",
-          body: "Use examples once you are ready to shape a routed, maintainable application.",
-          href: routeMap["/examples"] ?? "/docs/examples",
-          linkLabel: "Open examples",
+          number: "03",
+          title: "Explore examples",
+          body: "See how to organize components and pages in a routed app.",
+          href: routes["/examples"],
         },
-      ];
+      ],
     },
   };
 [/ts]

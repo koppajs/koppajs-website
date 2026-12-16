@@ -1,0 +1,8 @@
+[template]
+  <div class="install-command koppa-code-block">
+    <code>npm create koppajs my-app</code>
+    <span id="project-label" hidden>Project command:</span>
+    <button id="copy-project" class="koppa-copy-button" type="button" aria-live="polite"
+      aria-labelledby="project-label copy-project" title="Copy project command">Copy</button>
+  </div>
+[/template]

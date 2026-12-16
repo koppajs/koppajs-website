@@ -1,6 +1,6 @@
 {
   "name": "koppajs-website",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
   "description": "Official marketing website and ecosystem entry point for KoppaJS.",
   "author": "KoppaJS",
@@ -8,7 +8,7 @@
   "homepage": "https://koppajs.org",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "dev": "vite",
@@ -30,29 +30,29 @@
     "deploy:prepare": "node scripts/prepare-deploy-assets.mjs",
     "release:check": "npm run validate && node scripts/check-release-readiness.mjs",
     "prepare": "husky",
-    "check:versions": "node -e \"const pkg=require('./package.json'); if(pkg.engines?.node!=='>=22'){process.exit(1)}\""
+    "check:versions": "node -e \"const pkg=require('./package.json'); if(pkg.engines?.node!=='^22.22.2 || ^24.15.0 || >=26.0.0'){process.exit(1)}\""
   },
   "dependencies": {
-    "@koppajs/koppajs-core": "^3.0.7",
-    "@koppajs/koppajs-router": "^0.1.2",
-    "koppajs-documentation": "https://github.com/koppajs/koppajs-documentation/archive/refs/tags/v0.0.2.tar.gz"
+    "@koppajs/koppajs-core": "^3.1.0",
+    "@koppajs/koppajs-router": "^0.2.1",
+    "koppajs-documentation": "https://github.com/koppajs/koppajs-documentation/archive/refs/tags/v0.0.6.tar.gz"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.1",
-    "@koppajs/koppajs-vite-plugin": "^1.0.4",
-    "@playwright/test": "^1.58.2",
-    "@types/node": "^24.10.1",
-    "@typescript-eslint/eslint-plugin": "^8.48.1",
-    "@typescript-eslint/parser": "^8.48.1",
-    "@vitest/coverage-v8": "^4.0.15",
-    "eslint": "^9.39.1",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^16.4.0",
+    "@eslint/js": "^10.0.1",
+    "@koppajs/koppajs-vite-plugin": "^2.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
     "husky": "^9.1.7",
-    "jsdom": "^27.4.0",
-    "prettier": "^3.7.3",
-    "typescript": "^5.9.3",
-    "vite": "^7.2.6",
-    "vitest": "^4.0.15"
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
   }
 }

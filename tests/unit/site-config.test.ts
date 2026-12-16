@@ -3,15 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   primaryNavigation,
   buildPageTitle,
-  footerNavigation,
+  legalNavigation,
   siteMeta,
 } from "../../src/site-config";
 import {
   architectureValueCards,
   aboutStatements,
-  homePerformanceCards,
   homeProductCards,
-  homePromiseCards,
 } from "../../src/site-content";
 
 describe("site-config", () => {
@@ -21,12 +19,14 @@ describe("site-config", () => {
     );
   });
 
-  it("keeps the top navigation aligned with the required 1.0 structure", () => {
+  it("keeps primary navigation and the mobile menu aligned", () => {
     expect(primaryNavigation.map((item) => item.label)).toEqual([
-      "Start",
-      "Docs",
+      "Home",
       "Architecture",
       "Ecosystem",
+      "About",
+      "Support",
+      "Docs",
       "Get Started",
     ]);
   });
@@ -42,17 +42,14 @@ describe("site-config", () => {
       "Extensions",
     ]);
     expect(homeProductCards.every((item) => item.icon)).toBe(true);
-    expect(new Set(homePromiseCards.map((item) => item.title)).size).toBe(
-      homePromiseCards.length,
-    );
-    expect(new Set(homePerformanceCards.map((item) => item.title)).size).toBe(
-      homePerformanceCards.length,
+    expect(new Set(homeProductCards.map((item) => item.path)).size).toBe(
+      homeProductCards.length,
     );
     expect(architectureValueCards.map((item) => item.title)).toContain(
-      "Smaller runtime",
+      "The DOM update",
     );
     expect(aboutStatements.length).toBeGreaterThan(1);
-    expect(footerNavigation.map((item) => item.label)).toEqual(
+    expect(legalNavigation.map((item) => item.label)).toEqual(
       expect.arrayContaining(["Legal Notice", "Privacy"]),
     );
   });

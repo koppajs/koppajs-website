@@ -1,7 +1,132 @@
 [template]
   <div class="site-shell">
+    <a class="koppa-skip-link" href="#app-outlet" onClick="skipToContent">Skip to content</a>
     <site-header></site-header>
-    <main id="app-outlet" class="site-outlet" tabindex="-1"></main>
+    <button class="docs-toggle" ref="topics" type="button" aria-label="Documentation topics" aria-describedby="current-topic" aria-expanded="false" onClick="toggleTopics">
+      <span>Topics</span>
+      <span id="current-topic" ref="currentTopic"></span>
+      <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true">
+        <path d="m5 9 7 7 7-7" />
+      </svg>
+    </button>
+    <aside ref="setupNote" class="site-setup-note" role="note" aria-label="Starter setup" hidden>
+      <strong>Before you start</strong>
+      <p>Use Node.js 22.12.0+ with npm or pnpm.</p>
+      <a class="koppa-link" href="/learn#setup" data-route="/learn#setup">npm setup <span aria-hidden="true">→</span></a>
+    </aside>
+    <aside ref="componentNote" class="site-setup-note" role="note" aria-label="Starter files" hidden>
+      <strong>Minimal starter</strong>
+      <p>Using Router? Keep your <code>src/main.ts</code> for navigation. Edit <code>src/counter-component.kpa</code> in either starter.</p>
+    </aside>
+    <div id="app-outlet" ref="outlet" class="site-outlet" tabindex="-1"></div>
+    <p class="site-loading" role="status">Loading page…</p>
+    <nav ref="continuation" class="site-continuation" aria-label="Continue learning" hidden>
+      <a :href="componentHref" :data-route="componentHref">Next: First component <span aria-hidden="true">→</span></a>
+    </nav>
+    <starter-result></starter-result>
     <site-footer></site-footer>
   </div>
 [/template]
+
+[ts]
+  import { KOPPAJS_ROUTE_CHANGE_EVENT } from "@koppajs/koppajs-router";
+  import { highlightGuideCode, labelGuideTables } from "../embedded-guides";
+  import { copyCode } from "../copy-code";
+  import { getDocumentationRouteMap } from "koppajs-documentation/routes";
+
+  const routes = getDocumentationRouteMap();
+  let initialRoute = true;
+
+  // Scroll the topic list only. The router owns the document scroll position.
+  const topicFrame = new ResizeObserver(([{ target: frame }]) => {
+    if (!$refs.topics.offsetHeight) $refs.topics.ariaExpanded = "false";
+    const current = frame.querySelector('a[aria-current="page"]');
+    if (!current || !frame.clientHeight) return;
+    const top = current.getBoundingClientRect().top - frame.getBoundingClientRect().top;
+    if (top < 0 || top + current.offsetHeight > frame.clientHeight) {
+      frame.scrollTop += top - (frame.clientHeight - current.offsetHeight) / 2;
+    }
+  });
+
+  return {
+    state: { componentHref: routes["/getting-started/first-component"] },
+    methods: {
+      skipToContent(event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        // A native fragment change triggers a route remount and loses live state.
+        event.preventDefault();
+        $refs.outlet.focus({ preventScroll: true });
+        $refs.outlet.scrollIntoView({ block: "start" });
+      },
+      toggleTopics(event) {
+        const toggle = $refs.topics;
+        const opening = toggle.ariaExpanded !== "true";
+        // Reserve room at the top, but never push a partially read article away.
+        toggle.toggleAttribute("data-at-start", opening && window.scrollY <= 0);
+        toggle.ariaExpanded = String(opening);
+        if (opening && event.detail === 0) {
+          $refs.outlet.querySelector('.documentation-shell__nav [aria-current="page"]')?.focus({ preventScroll: true });
+        }
+      },
+      dismissTopics(event) {
+        if ($refs.topics.ariaExpanded !== "true" || $refs.topics.contains(event.target)) return;
+        // WebKit can focus the outlet between a tap on a topic and its click.
+        if (event.type === "focusin" && event.target === $refs.outlet) return;
+        if (!event.target.closest(".documentation-shell__sidebar")) $refs.topics.ariaExpanded = "false";
+      },
+      closeTopics(event) {
+        if (event.key !== "Escape" || $refs.topics.ariaExpanded !== "true" || !$refs.topics.offsetHeight) return;
+        $refs.topics.ariaExpanded = "false";
+        $refs.topics.focus({ preventScroll: true });
+      },
+      syncContinuation() {
+        const path = window.location.pathname.replace(/\/+$/, "");
+        const isInstallation = path === routes["/getting-started/installation"];
+        $refs.componentNote.hidden = path !== routes["/getting-started/first-component"];
+        labelGuideTables($refs.outlet);
+        highlightGuideCode($refs.outlet);
+        $refs.setupNote.hidden = !isInstallation;
+        $refs.continuation.hidden = !isInstallation;
+      },
+      resetNavigation() {
+        $refs.topics.ariaExpanded = "false";
+        topicFrame.disconnect();
+        const frame = $refs.outlet.querySelector(".documentation-shell__sidebar-frame");
+        const active = frame?.querySelector('a[aria-current="page"]');
+        $refs.currentTopic.textContent = active?.textContent.trim() ?? "";
+        if (frame) {
+          const skip = $refs.outlet.querySelector('a[href="#docs-article"]');
+          if (skip) skip.textContent = "Skip to article";
+          const article = $refs.outlet.querySelector("main#docs-article");
+          if (article) article.tabIndex = -1;
+          frame.id = "guide-topics";
+          $refs.topics.setAttribute("aria-controls", frame.id);
+          topicFrame.observe(frame);
+        } else {
+          $refs.topics.removeAttribute("aria-controls");
+        }
+        if (!initialRoute) {
+          $refs.outlet.focus({ preventScroll: true });
+        }
+        initialRoute = false;
+      },
+    },
+    mounted() {
+      $refs.outlet.addEventListener("click", copyCode, true);
+      document.addEventListener("pointerdown", this.dismissTopics);
+      document.addEventListener("focusin", this.dismissTopics);
+      document.addEventListener("keydown", this.closeTopics);
+      window.addEventListener(KOPPAJS_ROUTE_CHANGE_EVENT, this.resetNavigation);
+      window.addEventListener(KOPPAJS_ROUTE_CHANGE_EVENT, this.syncContinuation);
+    },
+    beforeDestroy() {
+      topicFrame.disconnect();
+      $refs.outlet.removeEventListener("click", copyCode, true);
+      document.removeEventListener("pointerdown", this.dismissTopics);
+      document.removeEventListener("focusin", this.dismissTopics);
+      document.removeEventListener("keydown", this.closeTopics);
+      window.removeEventListener(KOPPAJS_ROUTE_CHANGE_EVENT, this.resetNavigation);
+      window.removeEventListener(KOPPAJS_ROUTE_CHANGE_EVENT, this.syncContinuation);
+    },
+  };
+[/ts]

@@ -72,7 +72,7 @@ The local pre-commit hook runs the same guard and blocks the commit when the con
 
 ## Requirements
 
-- Node.js >= 22
+- Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`
 - npm >= 10
 
 Install dependencies:

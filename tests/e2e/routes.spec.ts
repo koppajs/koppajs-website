@@ -1,606 +1,429 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-const expectHeroToFillViewportAndCenterContent = async (
-  page: Page,
-  heroSelector: string,
-  contentSelector: string,
-) => {
-  const [heroHeight, headerHeight, viewportHeight, heroBox, contentBox] =
-    await Promise.all([
-      page.locator(heroSelector).evaluate((element) => element.clientHeight),
-      page.locator(".site-header").evaluate((element) => element.clientHeight),
-      page.evaluate(() => window.innerHeight),
-      page.locator(heroSelector).boundingBox(),
-      page.locator(contentSelector).boundingBox(),
-    ]);
-
-  expect(heroHeight + headerHeight).toBeGreaterThanOrEqual(viewportHeight - 1);
-  expect(heroBox).not.toBeNull();
-  expect(contentBox).not.toBeNull();
+const expectLayout = async (page: Page) => {
+  await expect(page.getByRole("main")).toHaveCount(1);
+  await expect(page.locator("main h1")).toHaveCount(1);
+  await page.evaluate(() => document.fonts.ready);
   expect(
-    Math.abs(
-      contentBox!.y +
-        contentBox!.height / 2 -
-        (heroBox!.y + heroBox!.height / 2),
-    ),
-  ).toBeLessThanOrEqual(2);
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
 };
 
-test.describe("website navigation", () => {
-  test("renders the homepage and required homepage structure", async ({
-    page,
-  }) => {
-    await page.goto("/");
+test("shows product links, working component source and project destinations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expectLayout(page);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    "href",
+    "/koppajs-logo-icon.png",
+  );
+  await expect(page.locator(".brand-mark__logo").first()).toBeVisible();
+  await expect(page.locator("main h1")).toHaveText("Reactive UI. Native DOM.");
+  await expect(
+    page.getByRole("region", { name: "Live component example" }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator(".home-hero__actions")
+      .getByRole("link", { name: "Get Started" }),
+  ).toBeInViewport();
+  await expect(
+    page.getByRole("link", { name: "Read the Docs" }),
+  ).toHaveAttribute("href", /\/docs(\/overview)?$/);
+  await expect(
+    page.locator("main").getByRole("link", { name: "View KoppaJS on GitHub" }),
+  ).toHaveAttribute("href", "https://github.com/koppajs");
+  const features = page.locator(".home-feature-card");
+  await expect(features).toHaveCount(4);
+  await expect(features.locator("svg")).toHaveCount(4);
+  expect(
+    await features.evaluateAll((links) =>
+      links.map((a) => a.getAttribute("href")),
+    ),
+  ).toEqual([
+    "/docs/core-concepts/reactivity",
+    "/docs/core-concepts/components",
+    "/docs/tooling",
+    "/docs/packages",
+  ]);
+  await expect(page.getByRole("link", { name: "Showcase" })).toHaveCount(0);
+  for (const name of ["Legal Notice", "Privacy"]) {
+    await expect(
+      page.getByRole("contentinfo").getByRole("link", { name }),
+    ).toBeVisible();
+  }
+  const counter = page.locator("demo-counter button");
+  await expect(counter).toHaveText(/Clicks:\s*0/);
+  await counter.click();
+  await counter.press("Enter");
+  await expect(counter).toHaveText(/Clicks:\s*2/);
+  expect(await page.locator(".home-demo code").textContent()).toBe(
+    readFileSync("src/components/demo-counter.kpa", "utf8").trim(),
+  );
+  await page.getByRole("link", { name: "Build your first component" }).click();
+  await expect(page).toHaveURL(/\/docs\/getting-started\/first-component$/);
+  await expect(page.locator(".docs-page h1")).toContainText(
+    "Your first component",
+  );
+});
 
-    await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
-      "href",
-      "/koppajs-logo-icon.png",
+test("copies the project command, the live example and documentation code", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  for (const selector of [
+    ".install-command",
+    ".home-demo",
+    ".docs-page .koppa-code-block",
+  ]) {
+    if (selector.startsWith(".docs-page"))
+      await page.goto("/docs/getting-started/installation");
+    const block = page.locator(selector).first();
+    const command = await block.locator("code").textContent();
+    expect(command).toBeTruthy();
+    if (selector === ".install-command")
+      expect(command).toBe("npm create koppajs my-app");
+    await block.getByRole("button", { name: "Copy" }).click();
+    await expect(block.getByRole("button", { name: "Copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      command,
     );
-    await expect(page.locator(".brand-mark__logo")).toBeVisible();
-    await expect(page.locator(".site-header__github")).toBeVisible();
-    await expect(
-      page.getByRole("heading", {
-        name: "Build frontends that stay clear.",
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(
-        "A pragmatic, component-first framework for reactive web applications.",
-      ),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", {
-        name: "A pragmatic framework for reactive web applications.",
-      }),
-    ).toBeVisible();
-    await expect(page.locator(".home-feature-card")).toHaveCount(4);
-    await expect(
-      page
-        .locator(".home-feature-card")
-        .getByRole("heading", { name: "Extensions" }),
-    ).toBeVisible();
-    await expect(
-      page
-        .locator(".home-feature-card")
-        .getByRole("heading", { name: "Documentation" }),
-    ).toHaveCount(0);
-    await expect(page.locator(".home-feature-card__icon svg")).toHaveCount(4);
-    await expect(page.locator(".home-feature-card__icon path[d]")).toHaveCount(
-      18,
-    );
-    await expect(page.locator(".home-feature-card__icon rect")).toHaveCount(2);
-    await expect(page.locator(".home-feature-card__cutout-glow")).toHaveCount(
-      0,
-    );
-    await expect(page.locator(".home-feature-card__bottom-cutout")).toHaveCount(
-      0,
-    );
-    const [
-      featureGridBox,
-      featureCardBox,
-      featureIconBox,
-      featureHeadingBox,
-      coreBenefitsHeadingBox,
-    ] = await Promise.all([
-      page.locator(".home-feature-grid").boundingBox(),
-      page.locator(".home-feature-card").first().boundingBox(),
-      page.locator(".home-feature-card__icon").first().boundingBox(),
-      page
-        .locator(".home-feature-card")
-        .getByRole("heading", { name: "Core Runtime" })
-        .boundingBox(),
-      page
-        .locator("main")
-        .getByRole("heading", {
-          name: "Clarity, control, and a smaller runtime.",
-        })
-        .boundingBox(),
-    ]);
+  }
+});
 
-    expect(featureGridBox).not.toBeNull();
-    expect(featureCardBox).not.toBeNull();
-    expect(featureIconBox).not.toBeNull();
-    expect(featureHeadingBox).not.toBeNull();
-    expect(coreBenefitsHeadingBox).not.toBeNull();
-    await expect
-      .poll(async () =>
-        page
-          .locator(".home-feature-card")
-          .first()
-          .evaluate((element) => {
-            const cutoutLayer = getComputedStyle(element, "::before");
-
-            return (
-              cutoutLayer.maskImage ||
-              cutoutLayer.getPropertyValue("-webkit-mask-image")
-            );
-          }),
-      )
-      .toContain("radial-gradient");
-    await expect
-      .poll(async () =>
-        page
-          .locator(".home-feature-card")
-          .first()
-          .evaluate((element) => {
-            const cutoutBorder = getComputedStyle(element, "::after");
-
-            return {
-              animationName: cutoutBorder.animationName,
-              borderRadius: cutoutBorder.borderRadius,
-              boxShadow: cutoutBorder.boxShadow,
-              clipPath: cutoutBorder.clipPath,
-              width: cutoutBorder.width,
-            };
-          }),
-      )
-      .toMatchObject({
-        animationName: "none",
-        borderRadius: "50%",
-      });
-    expect(featureIconBox!.width).toBeGreaterThanOrEqual(180);
-    expect(featureIconBox!.height).toBeGreaterThanOrEqual(180);
-    const cutoutBorderWidth = await page
-      .locator(".home-feature-card")
-      .first()
-      .evaluate((element) =>
-        Number.parseFloat(getComputedStyle(element, "::after").width),
-      );
-    expect(cutoutBorderWidth).toBeLessThan(featureIconBox!.width);
-    await expect
-      .poll(async () =>
-        page
-          .locator(".home-feature-card__icon")
-          .first()
-          .evaluate((element) => {
-            const iconStyle = getComputedStyle(element);
-
-            return {
-              animationName: iconStyle.animationName,
-              backgroundColor: iconStyle.backgroundColor,
-              borderTopWidth: iconStyle.borderTopWidth,
-              color: iconStyle.color,
-              filter: iconStyle.filter,
-            };
-          }),
-      )
-      .toMatchObject({
-        animationName: "home-feature-icon-float",
-        backgroundColor: "rgba(0, 0, 0, 0)",
-        borderTopWidth: "0px",
-        color: "rgb(100, 220, 232)",
-      });
-    expect(featureIconBox!.y).toBeLessThan(featureCardBox!.y);
-    expect(featureHeadingBox!.y).toBeGreaterThan(
-      featureIconBox!.y + featureIconBox!.height + 8,
-    );
-    expect(featureHeadingBox!.y).toBeLessThan(featureCardBox!.y + 170);
-    expect(coreBenefitsHeadingBox!.y).toBeGreaterThan(
-      featureGridBox!.y + featureGridBox!.height + 40,
-    );
-    expect(
-      Math.abs(
-        featureIconBox!.x +
-          featureIconBox!.width / 2 -
-          (featureCardBox!.x + featureCardBox!.width / 2),
-      ),
-    ).toBeLessThanOrEqual(2);
-    await expect(
-      page.locator("main").getByRole("heading", {
-        name: "Clarity, control, and a smaller runtime.",
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", {
-        name: "Low overhead starts with a small runtime.",
-      }),
-    ).toBeVisible();
-
-    const readDocsLink = page
-      .locator("main")
-      .getByRole("link", { name: "Read the Docs" });
-    await expect(readDocsLink).toHaveAttribute("href", /\/docs(\/overview)?$/);
-    await expect(
-      page.locator("main").getByRole("link", { name: "View GitHub" }),
-    ).toHaveAttribute("href", "https://github.com/koppajs");
-
-    await expect(page.locator(".home-page .koppa-code-block")).toHaveCount(0);
-    await expect(page.locator(".home-architecture__layer")).toHaveCount(0);
-    expect(
-      await page.locator(".home-page article.koppa-card").count(),
-    ).toBeGreaterThanOrEqual(10);
-    await expect(page.getByRole("link", { name: "v3.0.7" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "v0.1.2" })).toHaveCount(0);
-    await expect(page.locator(".home-release-overview")).toHaveCount(0);
-    await expect(
-      page.getByText("Official packages and current releases."),
-    ).toHaveCount(0);
-    await expect(
-      page.getByText("Public coordination stays in the repositories."),
-    ).toHaveCount(0);
-    await expect(
-      page.getByText("@koppajs/koppajs-core is the runtime package"),
-    ).toHaveCount(0);
-    await expect(
-      page.getByText(
-        "Native custom elements · Focused core · Vite-powered builds",
-      ),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", {
-        name: "Modular where it matters. Explicit where it counts.",
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByLabel("Primary navigation").getByRole("link", {
-        name: "Start",
-        exact: true,
-      }),
-    ).toHaveAttribute("href", "/");
-    await expect(
-      page.getByLabel("Primary navigation").getByRole("link", {
-        name: "Showcase",
-      }),
-    ).toHaveCount(0);
-    await expect(
-      page.locator(".site-footer").getByRole("link", { name: "Showcase" }),
-    ).toHaveCount(0);
-    await expect(
-      page
-        .locator(".site-footer")
-        .getByText("Clear frontends, fewer surprises."),
-    ).toBeVisible();
-    await expect(
-      page.locator(".site-footer").getByRole("link", { name: "Legal Notice" }),
-    ).toBeVisible();
-    await expect(
-      page.locator(".site-footer").getByRole("link", { name: "Privacy" }),
-    ).toBeVisible();
-
-    await expectHeroToFillViewportAndCenterContent(
-      page,
-      ".home-hero",
-      ".home-hero__copy",
-    );
-    const [
-      headerRailBox,
-      headerBarPaddingLeft,
-      headerBarPaddingRight,
-      mainBox,
-      mainPaddingLeft,
-      mainPaddingRight,
-    ] = await Promise.all([
-      page.locator(".site-header > .koppa-container").boundingBox(),
-      page
-        .locator(".site-header__bar")
-        .evaluate((element) =>
-          Number.parseFloat(getComputedStyle(element).paddingLeft),
-        ),
-      page
-        .locator(".site-header__bar")
-        .evaluate((element) =>
-          Number.parseFloat(getComputedStyle(element).paddingRight),
-        ),
-      page.locator(".site-outlet").boundingBox(),
-      page
-        .locator(".site-outlet")
-        .evaluate((element) =>
-          Number.parseFloat(getComputedStyle(element).paddingLeft),
-        ),
-      page
-        .locator(".site-outlet")
-        .evaluate((element) =>
-          Number.parseFloat(getComputedStyle(element).paddingRight),
-        ),
-    ]);
-
-    expect(headerRailBox).not.toBeNull();
-    expect(mainBox).not.toBeNull();
-    expect(Math.abs(headerRailBox!.x - mainBox!.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(headerRailBox!.width - mainBox!.width)).toBeLessThanOrEqual(
-      1,
-    );
-    expect(Math.abs(mainPaddingLeft - 16)).toBeLessThanOrEqual(1);
-    expect(Math.abs(mainPaddingRight - 16)).toBeLessThanOrEqual(1);
-    expect(
-      Math.abs(
-        headerRailBox!.width -
-          headerBarPaddingLeft -
-          headerBarPaddingRight -
-          (mainBox!.width - mainPaddingLeft - mainPaddingRight),
-      ),
-    ).toBeLessThanOrEqual(1);
+test("retains selectable setup text if copy is unavailable", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined });
+    document.execCommand = () => false;
   });
+  await page.goto("/learn");
+  const copy = page.locator(".install-command button");
+  await copy.click();
+  await expect(copy).toHaveText("Unavailable");
+  await expect(page.locator(".install-command code")).toHaveText(
+    "npm create koppajs my-app",
+  );
+  await expect(copy).toHaveText("Copy");
+});
 
-  test("navigates through the website shell and into the embedded documentation system", async ({
+for (const width of [390, 1440]) {
+  test(`gets to installation and the first component at ${width}px`, async ({
     page,
   }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
     await page.goto("/");
-
     await page
-      .getByLabel("Primary navigation")
+      .locator(".home-hero")
       .getByRole("link", { name: "Get Started" })
       .click();
     await expect(page).toHaveURL(/\/learn$/);
-    await expect(
-      page.getByRole("heading", {
-        name: "Start building with a clear path.",
-      }),
-    ).toBeVisible();
-    await expectHeroToFillViewportAndCenterContent(
-      page,
-      ".site-page__hero",
-      ".site-page__hero-copy",
+    await expect(page.locator("main h1")).toHaveText(
+      "Build your first KoppaJS app.",
     );
-
-    await page
-      .getByLabel("Primary navigation")
-      .getByRole("link", { name: "Architecture" })
-      .click();
-    await expect(page).toHaveURL(/\/architecture$/);
-    await expect(
-      page.getByRole("heading", {
-        name: "Architecture that keeps frontend work understandable.",
-      }),
-    ).toBeVisible();
-
-    await page
-      .getByLabel("Primary navigation")
-      .getByRole("link", { name: "Ecosystem" })
-      .click();
-    await expect(page).toHaveURL(/\/ecosystem$/);
-    await expect(
-      page.getByRole("heading", {
-        name: "Small official packages. Clear product capabilities.",
-      }),
-    ).toBeVisible();
-
-    await page.locator(".site-header__docs").click();
-    await expect(page).toHaveURL(/\/docs\/overview$/);
-    await expect(page.locator(".site-header__docs")).toHaveClass(
-      /is-docs-active/,
-    );
-    await expect(
-      page.getByRole("heading", {
-        name: "Understand how KoppaJS works before you wire an app.",
-      }),
-    ).toBeVisible();
-    await expect(page.getByLabel("Documentation navigation")).toBeVisible();
-    const [
-      siteOutletBox,
-      docsGridBox,
-      siteOutletPaddingLeft,
-      siteOutletPaddingRight,
-    ] = await Promise.all([
-      page.locator(".site-outlet").boundingBox(),
-      page.locator(".documentation-shell__grid").boundingBox(),
-      page
-        .locator(".site-outlet")
-        .evaluate((element) =>
-          Number.parseFloat(getComputedStyle(element).paddingLeft),
-        ),
-      page
-        .locator(".site-outlet")
-        .evaluate((element) =>
-          Number.parseFloat(getComputedStyle(element).paddingRight),
-        ),
+    await expectLayout(page);
+    const path = page.getByRole("navigation", { name: "Learning path" });
+    expect(
+      await path
+        .getByRole("link")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual([
+      "/docs/getting-started/installation",
+      "/docs/getting-started/first-component",
+      "/docs/examples",
     ]);
-
-    expect(siteOutletBox).not.toBeNull();
-    expect(docsGridBox).not.toBeNull();
-    expect(docsGridBox!.width).toBeLessThanOrEqual(
-      siteOutletBox!.width - siteOutletPaddingLeft - siteOutletPaddingRight + 1,
-    );
-    expect(docsGridBox!.x).toBeGreaterThanOrEqual(
-      siteOutletBox!.x + siteOutletPaddingLeft - 1,
-    );
-
-    await page
-      .getByLabel("Documentation navigation")
-      .getByRole("link", { name: "Getting Started" })
-      .click();
-    await expect(page).toHaveURL(/\/docs\/getting-started$/);
-    await expect(page.locator(".site-header__docs")).toHaveClass(
-      /is-docs-active/,
-    );
-    await expect(
-      page.getByRole("heading", {
-        name: "From an empty directory to a readable application shell.",
-      }),
-    ).toBeVisible();
-  });
-
-  test("keeps support and not-found routes explicit", async ({ page }) => {
-    await page.goto("/support");
-
-    await expect(
-      page.getByRole("heading", {
-        name: "Help make KoppaJS clearer, smaller, and easier to use.",
-      }),
-    ).toBeVisible();
-
-    await page.goto("/missing-route");
-
-    await expect(
-      page.getByRole("heading", {
-        name: "This route is not part of the KoppaJS website.",
-      }),
-    ).toBeVisible();
-  });
-
-  test("keeps the header bar on one line across supported viewport widths", async ({
-    page,
-  }) => {
-    for (const scenario of [
-      { width: 360, height: 844, usesDrawer: true },
-      { width: 768, height: 900, usesDrawer: true },
-      { width: 799, height: 900, usesDrawer: true },
-      { width: 800, height: 900, usesDrawer: false },
-      { width: 960, height: 900, usesDrawer: false },
-      { width: 1000, height: 900, usesDrawer: false },
-      { width: 1024, height: 900, usesDrawer: false },
-      { width: 1079, height: 900, usesDrawer: false },
-      { width: 1120, height: 900, usesDrawer: false },
-      { width: 1680, height: 1000, usesDrawer: false },
-    ]) {
-      await page.setViewportSize({
-        width: scenario.width,
-        height: scenario.height,
-      });
-      await page.goto("/");
-
-      const bar = page.locator(".site-header__bar");
-      const brand = page.locator(".brand-mark");
-      const actions = page.locator(".site-header__actions");
-      const docsAction = page.locator(".site-header__docs");
-      const githubIcon = page.locator(
-        ".site-header__github .site-header__action-icon",
-      );
-      const nav = page.locator(".site-nav");
-      const toggle = page.locator(".site-header__menu-toggle");
-      const logoImage = page.locator(".brand-mark__logo");
-
-      const [barBox, brandBox, actionsBox, docsBox, githubIconBox] =
-        await Promise.all([
-          bar.boundingBox(),
-          brand.boundingBox(),
-          actions.boundingBox(),
-          docsAction.boundingBox(),
-          githubIcon.boundingBox(),
-        ]);
-
-      expect(barBox).not.toBeNull();
-      expect(brandBox).not.toBeNull();
-      expect(actionsBox).not.toBeNull();
-      expect(docsBox).not.toBeNull();
-      expect(githubIconBox).not.toBeNull();
-
-      expect(barBox!.width).toBeLessThanOrEqual(1442);
-      expect(Math.abs(barBox!.height - 64)).toBeLessThanOrEqual(2);
-      expect(actionsBox!.height).toBeLessThanOrEqual(48);
-      expect(brandBox!.height).toBeGreaterThanOrEqual(28);
-      expect(docsBox!.height).toBeGreaterThanOrEqual(35);
-      expect(githubIconBox!.width).toBeGreaterThanOrEqual(15.5);
-
-      const brandCenterY = brandBox!.y + brandBox!.height / 2;
-      const actionsCenterY = actionsBox!.y + actionsBox!.height / 2;
-      const actionsRightInset =
-        barBox!.x + barBox!.width - (actionsBox!.x + actionsBox!.width);
-      const [barRadius, barColumnGap, actionsGap, barPaddingRight] =
-        await Promise.all([
-          bar.evaluate((element) =>
-            Number.parseFloat(getComputedStyle(element).borderTopLeftRadius),
-          ),
-          bar.evaluate((element) =>
-            Number.parseFloat(getComputedStyle(element).columnGap),
-          ),
-          actions.evaluate((element) =>
-            Number.parseFloat(getComputedStyle(element).columnGap),
-          ),
-          bar.evaluate((element) =>
-            Number.parseFloat(getComputedStyle(element).paddingRight),
-          ),
-        ]);
-      const logoCurrentSrc = await logoImage.evaluate(
-        (element) => (element as HTMLImageElement).currentSrc,
-      );
-
-      expect(Math.abs(brandCenterY - actionsCenterY)).toBeLessThanOrEqual(2);
-      expect(Math.abs(barRadius - 32)).toBeLessThanOrEqual(1);
-      expect(Math.abs(barColumnGap - 16)).toBeLessThanOrEqual(1);
-
-      if (scenario.width < 400) {
-        const barLeftInset = barBox!.x;
-        const barRightInset = scenario.width - (barBox!.x + barBox!.width);
-
-        expect(Math.abs(actionsGap - 4.8)).toBeLessThanOrEqual(1);
-        expect(Math.abs(barLeftInset - 6)).toBeLessThanOrEqual(1);
-        expect(Math.abs(barRightInset - 6)).toBeLessThanOrEqual(1);
-        expect(logoCurrentSrc).toContain("/koppajs-logo-icon.png");
-      } else {
-        expect(Math.abs(actionsGap - 12)).toBeLessThanOrEqual(1);
-        expect(logoCurrentSrc).toContain("/koppajs-logo-text.png");
-      }
-
-      if (scenario.usesDrawer) {
-        const barLeftInset = barBox!.x;
-        const barRightInset = scenario.width - (barBox!.x + barBox!.width);
-
-        expect(Math.abs(barPaddingRight - 16)).toBeLessThanOrEqual(1);
-        expect(Math.abs(actionsRightInset - 16)).toBeLessThanOrEqual(1);
-
-        if (scenario.width >= 400) {
-          expect(Math.abs(barLeftInset - 8)).toBeLessThanOrEqual(1);
-          expect(Math.abs(barRightInset - 8)).toBeLessThanOrEqual(1);
-        }
-
-        await expect(toggle).toBeVisible();
-        await expect(nav).toBeHidden();
-        continue;
-      }
-
-      await expect(toggle).toBeHidden();
-      await expect(nav).toBeVisible();
-
-      const navBox = await nav.boundingBox();
-
-      expect(navBox).not.toBeNull();
-
-      const navCenterY = navBox!.y + navBox!.height / 2;
-      const brandRight = brandBox!.x + brandBox!.width;
-      const actionsLeft = actionsBox!.x;
-      const navCenterX = navBox!.x + navBox!.width / 2;
-      const expectedNavCenterX = brandRight + (actionsLeft - brandRight) / 2;
-      const navGap = await nav.evaluate((element) =>
-        Number.parseFloat(getComputedStyle(element).columnGap),
-      );
-
-      expect(Math.abs(brandCenterY - navCenterY)).toBeLessThanOrEqual(2);
-      expect(Math.abs(navCenterX - expectedNavCenterX)).toBeLessThanOrEqual(4);
-      expect(Math.abs(navGap - 11.2)).toBeLessThanOrEqual(1);
+    const installation = path.getByRole("link", { name: /Open installation/ });
+    await expect(installation).toBeInViewport({ ratio: 1 });
+    await installation.click();
+    await expect(page).toHaveURL(/\/docs\/getting-started\/installation$/);
+    await expectLayout(page);
+    await expect(page.locator("main h1")).toBeInViewport({ ratio: 1 });
+    const topics = page.getByRole("button", { name: "Documentation topics" });
+    const navigation = page.getByLabel("Documentation navigation");
+    if (width === 390) {
+      await expect(navigation).toBeHidden();
+      await topics.click();
+      await expect(topics).toHaveAttribute("aria-expanded", "true");
+    } else {
+      await expect(topics).toBeHidden();
     }
+    await expect(navigation).toBeVisible();
+    await navigation.getByRole("link", { name: "First Component" }).click();
+    await expect(page).toHaveURL(/\/docs\/getting-started\/first-component$/);
+    await expect(page.locator("main h1")).toContainText("Your first component");
+    if (width === 390) await expect(navigation).toBeHidden();
+    await expectLayout(page);
   });
+}
 
-  test("uses a collapsible mobile navigation header", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+test("navigates the shell, documentation body links and sidebar", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const navigation = page.getByLabel("Primary navigation");
+  for (const [label, path, heading] of [
+    ["Architecture", "/architecture", "How a click updates the DOM."],
+    ["Ecosystem", "/ecosystem", "Which packages do you need?"],
+    ["About", "/about", "Why KoppaJS?"],
+    ["Support", "/support", "Get help or contribute."],
+  ]) {
+    const link = navigation.getByRole("link", { name: label, exact: true });
+    await link.click();
+    await expect(page).toHaveURL(path);
+    await expect(page.locator("main h1")).toHaveText(heading);
+    await expect(link).toHaveAttribute("aria-current", "page");
+  }
+  await page.locator(".site-header__docs").click();
+  await expect(page).toHaveURL(/\/docs\/overview$/);
+  await expect(page.locator(".docs-page h1")).toHaveText(
+    "Understand how KoppaJS works before you wire an app.",
+  );
+  const articleLinks = page.locator("a[data-doc-path]");
+  await expect(articleLinks.first()).toHaveAttribute("href", /^\/docs\//);
+  await expect(page.locator("a[data-doc-path]:not([data-route])")).toHaveCount(
+    0,
+  );
+  await page
+    .locator(".docs-page__body")
+    .getByRole("link", { name: "Installation and setup" })
+    .click();
+  await expect(page).toHaveURL(/\/docs\/getting-started\/installation$/);
+  await page
+    .getByLabel("Documentation navigation")
+    .getByRole("link", { name: "Getting Started" })
+    .click();
+  await expect(page).toHaveURL(/\/docs\/getting-started$/);
+  await expect(page.locator(".docs-page h1")).toHaveText(
+    "From an empty directory to a readable application shell.",
+  );
+});
 
-    await expect(page.locator(".site-header__menu-toggle")).toBeVisible();
-    await expect(page.locator(".site-nav")).toBeHidden();
-    await expect(page.locator("#site-mobile-menu")).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
+test("keeps not-found recovery and footer legal routes reachable", async ({
+  page,
+}) => {
+  await page.goto("/missing-route");
+  await expect(page.locator("main h1")).toHaveText("Page not found.");
+  await page.getByRole("link", { name: "Go to homepage" }).click();
+  await expect(page).toHaveURL("/");
+  for (const [name, path] of [
+    ["Legal Notice", "/impressum"],
+    ["Privacy", "/datenschutz"],
+  ]) {
+    await page.getByRole("contentinfo").getByRole("link", { name }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.locator("main h1")).toHaveText(/\S/);
+  }
+});
 
-    await page.getByRole("button", { name: "Open navigation menu" }).click();
+test("keeps the header and hero actions unclipped across breakpoints", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const width of [
+    320, 360, 375, 390, 540, 768, 799, 800, 960, 961, 1000, 1024, 1101, 1120,
+    1680,
+  ]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectLayout(page);
+    const preview = page.getByRole("button", { name: "Clicks: 0" });
+    await expect(preview).toBeInViewport({ ratio: 1 });
+    const source = page.locator(".home-demo pre");
+    expect(
+      await source.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    if (width < 800) {
+      expect((await preview.boundingBox())!.y).toBeLessThan(
+        (await source.boundingBox())!.y,
+      );
+    }
+    const toggle = page.locator(".site-header__menu-toggle");
+    await expect(toggle).toBeVisible({ visible: width < 800 });
+    await expect(page.locator(".site-nav")).toBeVisible({
+      visible: width >= 800,
+    });
+    const header = page.locator(".site-header__bar");
+    const items = await header
+      .locator("a:visible,button:visible")
+      .evaluateAll((els) =>
+        els.map((el) => el.getBoundingClientRect().toJSON()),
+      );
+    for (const [i, item] of items.entries()) {
+      expect(item.x).toBeGreaterThanOrEqual(i ? items[i - 1].right : 0);
+      expect(item.right).toBeLessThanOrEqual(width);
+      expect(
+        Math.abs(item.y + item.height / 2 - items[0].y - items[0].height / 2),
+      ).toBeLessThan(2);
+    }
+    const actions = page.locator(".home-hero__actions").first();
+    await expect(actions).toBeInViewport({ ratio: 1 });
+    expect(await actions.evaluate((el) => el.clientHeight)).toBeLessThan(60);
+  }
+});
 
-    const mobileMenu = page.locator("#site-mobile-menu");
-    const mobilePanel = page.locator(".site-menu__panel");
+test("mobile navigation handles keyboard, route changes and resizing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Open navigation menu" });
+  const menu = page.getByRole("dialog", { name: "Mobile navigation" });
+  await toggle.click();
+  await expect(
+    menu.getByRole("button", { name: "Close navigation menu" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await menu.getByRole("link", { name: "Get Started" }).click();
+  await expect(page).toHaveURL("/learn");
+  await expect(menu).toBeHidden();
+  await toggle.click();
+  await expect(menu.getByRole("link", { name: "Get Started" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await page.setViewportSize({ width: 1024, height: 844 });
+  await expect(menu).toBeHidden();
+  await expect(page.locator(".site-nav")).toBeVisible();
+});
 
-    await expect(mobileMenu).toHaveAttribute("aria-hidden", "false");
-    await expect(mobilePanel).toBeVisible();
+test("continues from installation by keyboard without expanding the mobile index", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/docs/getting-started/installation/");
+  const next = page.getByRole("link", { name: "Next: First component" });
+  await expect(next).toBeVisible();
+  await expect(page.getByLabel("Documentation navigation")).toBeHidden();
+  await next.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/docs/getting-started/first-component");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Your first component",
+  );
+  await expect(next).toBeHidden();
+  await expect(page.locator("#app-outlet")).toBeFocused();
+  await page.goBack();
+  await expect(next).toBeVisible();
+});
 
-    const panelBox = await mobilePanel.boundingBox();
-
-    expect(panelBox).not.toBeNull();
-    await expect(
-      page
-        .getByLabel("Mobile navigation links")
-        .getByRole("link", { name: "Start", exact: true }),
-    ).toHaveAttribute("href", "/");
-    await expect
-      .poll(async () => {
-        const box = await mobilePanel.boundingBox();
-        return box ? Math.round(box.x + box.width) : null;
-      })
-      .toBe(390);
-
-    await page
-      .getByLabel("Mobile navigation links")
-      .getByRole("link", { name: "Get Started" })
-      .click();
-
-    await expect(page).toHaveURL(/\/learn$/);
-    await expect(mobileMenu).toHaveAttribute("aria-hidden", "true");
+test("demonstrates independent counter state and keeps the original button", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const counters = page.locator("demo-counter button");
+  await expect(counters).toHaveText(["Clicks: 0"]);
+  const original = await counters.first().elementHandle();
+  await page.locator(".home-demo__preview").evaluate((preview) => {
+    preview.append(document.createElement("demo-counter"));
   });
+  await expect(counters).toHaveText(["Clicks: 0", "Clicks: 0"]);
+  await counters.first().click();
+  await expect(counters).toHaveText(["Clicks: 1", "Clicks: 0"]);
+  expect(await original.evaluate((button) => button.isConnected)).toBe(true);
+  await page.locator('.home-story a[href="/architecture"]').click();
+  await expect(page.locator(".site-entries")).toContainText("{{ count }}");
+  await page.getByRole("link", { name: "Reactivity", exact: true }).click();
+  await expect(page).toHaveURL("/docs/core-concepts/reactivity");
+  await expect(page.locator(".docs-page h1")).toBeVisible();
+});
+
+test("keeps legal table cells within the reading column across the tablet breakpoint", async ({
+  page,
+}) => {
+  await page.goto("/impressum");
+  const frame = page.locator("main .koppa-table-wrap");
+  await expect(frame.getByRole("table")).toBeVisible();
+  for (const width of [799, 800, 801, 860, 900, 960, 1024, 320]) {
+    await page.setViewportSize({ width, height: 820 });
+    expect(
+      await frame.evaluate((el) => el.scrollWidth - el.clientWidth),
+      `Legal notice at ${width}px`,
+    ).toBe(0);
+  }
+});
+
+test("moves keyboard focus beyond the article skip link and the topic list", async ({
+  page,
+}) => {
+  await page.goto("/docs/overview");
+  const main = page.getByRole("main");
+  await expect(main).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.locator('a[href="#app-outlet"]')).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#app-outlet")).toBeFocused();
+  await page.keyboard.press("Tab");
+  const skip = page.locator('a[href="#docs-article"]');
+  await expect(skip).toBeFocused();
+  await expect(skip).toHaveAccessibleName("Skip to article");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#docs-article$/);
+  await expect(main).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(main.getByRole("link").first()).toBeFocused();
+});
+
+test("keeps documentation card actions touch-sized without stretching inline links", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/docs/overview");
+  const link = page.getByRole("link", { name: "Installation and setup" });
+  await expect(link).toBeVisible();
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(page.locator("main p a").first()).toHaveCSS("display", "inline");
+  await link.click();
+  await expect(page).toHaveURL(/\/installation$/);
+});
+
+test("resets the mobile topic panel when crossing into the permanent sidebar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/docs/api");
+  const toggle = page.locator(".docs-toggle");
+  const nav = page.getByLabel("Documentation navigation");
+  await toggle.click();
+  await expect(nav).toBeVisible();
+  await page.setViewportSize({ width: 961, height: 844 });
+  await expect(toggle).toBeHidden();
+  await expect(nav).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(nav).toBeHidden();
+  await expect(toggle).toHaveAccessibleDescription("API");
+});
+
+test("announces the current documentation section in both navigation layouts", async ({
+  page,
+}) => {
+  await page.goto("/docs/api");
+  const docs = page.locator('site-header a[href="/docs"]');
+  await expect(docs).toHaveCount(2);
+  for (const link of await docs.all()) {
+    await expect(link).toHaveAttribute("aria-current", "location");
+  }
+  await page.locator('.site-nav a[href="/about"]').click();
+  await expect(page.locator("main h1")).toHaveText("Why KoppaJS?");
+  await expect(
+    page.locator('site-header a[href="/docs"][aria-current]'),
+  ).toHaveCount(0);
+});
+
+test("skips the header without remounting an active demo", async ({ page }) => {
+  await page.goto("/");
+  const counter = page.locator("demo-counter button");
+  await counter.click();
+  await expect(counter).toHaveText("Clicks: 1");
+  await page.locator('a[href="#app-outlet"]').press("Enter");
+  await expect(page.locator("#app-outlet")).toBeFocused();
+  await expect(page).toHaveURL("/");
+  await expect(counter).toHaveText("Clicks: 1");
 });
