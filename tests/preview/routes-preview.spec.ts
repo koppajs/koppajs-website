@@ -6,7 +6,7 @@ test.describe("preview routes", () => {
 
     await expect(
       page.getByRole("heading", {
-        name: "Architecture that keeps frontend work understandable.",
+        name: "How a click updates the DOM.",
       }),
     ).toBeVisible();
   });
@@ -22,4 +22,24 @@ test.describe("preview routes", () => {
       }),
     ).toBeVisible();
   });
+});
+
+test("keeps the compiled example and its source together in the production build", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".home-demo code")).toContainText("this.count++");
+  const counter = page.locator("demo-counter button");
+  await counter.click();
+  await expect(counter).toHaveText(/Clicks:\s*1/);
+  await page.getByRole("link", { name: "Read the Docs" }).click();
+  await page
+    .locator(".docs-page__body")
+    .getByRole("link", { name: "Installation and setup" })
+    .click();
+  await expect(page).toHaveURL(/\/docs\/getting-started\/installation$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://koppajs.org/docs/getting-started/installation",
+  );
 });

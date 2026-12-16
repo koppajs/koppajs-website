@@ -1,0 +1,14 @@
+[template]
+  <button type="button" onClick="increment">
+    Clicks: {{ count }}
+  </button>
+[/template]
+
+[ts]
+  return {
+    state: { count: 0 },
+    methods: {
+      increment() { this.count++; },
+    },
+  };
+[/ts]

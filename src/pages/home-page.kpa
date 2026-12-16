@@ -1,278 +1,200 @@
 [template]
-  <article class="home-page">
+  <main class="home-page">
     <section class="home-hero">
-      <div class="koppa-container home-hero__grid">
-        <div class="home-hero__copy">
-          <p class="koppa-eyebrow">KoppaJS Frontend Framework</p>
-          <h1 class="home-hero__title">
-            Build frontends that stay clear.
-          </h1>
-          <p class="home-hero__lead">
-            A pragmatic, component-first framework for reactive web applications.
-          </p>
-          <p class="home-hero__summary">
-            Less magic. More control. Modular where it matters,
-            explicit where it counts.
-          </p>
-
+      <div class="home-hero__copy">
+        <p class="home-hero__eyebrow">A JavaScript framework for web apps</p>
+        <div class="home-hero__art" aria-hidden="true">
+          <img class="home-hero__stack" src="/koppa-stack.svg#base" width="720" height="620" alt="" />
+          <img class="home-hero__middle" src="/koppa-stack.svg#middle" width="720" height="620" alt="" />
+          <img class="home-hero__top" src="/koppa-stack.svg#top" width="720" height="620" alt="" />
+          <svg class="home-hero__signals" viewBox="0 0 720 620" fill="none" stroke-linecap="round">
+            <path pathLength="1" d="M26 257 63 278H132L162 295V187L341 84Q360 73 379 84L558 187" />
+            <path pathLength="1" d="M652 318 594 351H558V187L379 290Q360 301 341 290L162 187" />
+          </svg>
+        </div>
+        <h1 class="home-hero__title">Reactive UI. <em>Native DOM.</em></h1>
+        <div class="home-hero__detail">
+          <p class="home-hero__lead">Keep a component’s template, state and styles in one <code>.kpa</code> file. Register it with KoppaJS and use it in HTML as a custom element.</p>
           <div class="home-hero__actions">
             <a class="koppa-button koppa-button--primary" href="/learn" data-route="/learn">
               Get Started
+              <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
             </a>
-            <a
-              class="koppa-button"
-              :href="githubHref"
-              target="_blank"
-              rel="noreferrer"
-            >
-              View GitHub
-            </a>
-          </div>
-
-          <p class="home-hero__trust">
-            Native custom elements · Focused core · Vite-powered builds
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="home-section">
-      <div class="koppa-container koppa-stack">
-        <div class="home-section__header">
-          <p class="koppa-eyebrow">What is KoppaJS?</p>
-          <h2 class="home-section__title">A pragmatic framework for reactive web applications.</h2>
-          <p class="koppa-text-muted">
-            KoppaJS combines a small browser runtime, custom-element Components,
-            Vite-powered builds, and explicit extension points into a
-            framework that keeps reactive interfaces understandable.
-          </p>
-        </div>
-        <div class="koppa-grid koppa-grid--4 home-feature-grid">
-          <article loop="item in productItems" class="koppa-card koppa-card--quiet home-feature-card">
-            <span if="item.icon === 'runtime'" class="home-feature-card__icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                focusable="false"
-              >
-                <path d="M12 20v2"></path>
-                <path d="M12 2v2"></path>
-                <path d="M17 20v2"></path>
-                <path d="M17 2v2"></path>
-                <path d="M2 12h2"></path>
-                <path d="M2 17h2"></path>
-                <path d="M2 7h2"></path>
-                <path d="M20 12h2"></path>
-                <path d="M20 17h2"></path>
-                <path d="M20 7h2"></path>
-                <path d="M7 20v2"></path>
-                <path d="M7 2v2"></path>
-                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                <rect x="8" y="8" width="8" height="8" rx="1"></rect>
+            <a class="koppa-button" :href="docsHref" :data-route="docsHref">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15" />
               </svg>
-            </span>
-            <span if="item.icon === 'elements'" class="home-feature-card__icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                focusable="false"
-              >
-                <path
-                  d="M15.536 11.293a1 1 0 0 0 0 1.414l2.376 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z"
-                ></path>
-                <path
-                  d="M2.297 11.293a1 1 0 0 0 0 1.414l2.377 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414L6.088 8.916a1 1 0 0 0-1.414 0z"
-                ></path>
-                <path
-                  d="M8.916 17.912a1 1 0 0 0 0 1.415l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.415l-2.377-2.376a1 1 0 0 0-1.414 0z"
-                ></path>
-                <path
-                  d="M8.916 4.674a1 1 0 0 0 0 1.414l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z"
-                ></path>
-              </svg>
-            </span>
-            <span if="item.icon === 'build'" class="home-feature-card__icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                focusable="false"
-              >
-                <path
-                  d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
-                ></path>
-              </svg>
-            </span>
-            <span if="item.icon === 'extensions'" class="home-feature-card__icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                focusable="false"
-              >
-                <path
-                  d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"
-                ></path>
-              </svg>
-            </span>
-            <h3>{{ item.title }}</h3>
-            <p class="koppa-text-muted">{{ item.body }}</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="home-section">
-      <div class="koppa-container koppa-stack">
-        <div class="home-section__header">
-          <p class="koppa-eyebrow">Core Benefits</p>
-          <h2 class="home-section__title">Clarity, control, and a smaller runtime.</h2>
-          <p class="koppa-text-muted">
-            KoppaJS is designed for teams that want component-based development,
-            modular growth, and low-overhead runtime behavior without hiding the
-            application shape.
-          </p>
-        </div>
-        <div class="koppa-grid koppa-grid--4">
-          <article loop="item in promiseItems" class="koppa-card koppa-card--quiet">
-            <h3>{{ item.title }}</h3>
-            <p class="koppa-text-muted">{{ item.body }}</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="home-section">
-      <div class="koppa-container koppa-stack">
-        <div class="home-section__header">
-          <p class="koppa-eyebrow">Why KoppaJS?</p>
-          <h2 class="home-section__title">Less magic. More control.</h2>
-          <p class="koppa-text-muted">
-            Frontend systems become expensive when the framework hides too much:
-            implicit flows, oversized APIs, and runtime behavior that is hard to
-            inspect. KoppaJS keeps the surface small so teams can understand what
-            their applications are doing.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="home-section">
-      <div class="koppa-container koppa-stack">
-        <div class="koppa-grid koppa-grid--2">
-          <article class="koppa-card koppa-card--quiet">
-            <p class="koppa-eyebrow">Component-first</p>
-            <h2>Components render as native custom elements.</h2>
-            <p class="koppa-text-muted">
-              Components are not a layer added after the fact. KoppaJS registers
-              them with the browser's Custom Elements API and keeps UI
-              structure, behavior, and reuse close enough to reason about.
-            </p>
-          </article>
-
-          <article class="koppa-card koppa-card--quiet">
-            <p class="koppa-eyebrow">Modular by design</p>
-            <h2>Use the pieces your product actually needs.</h2>
-            <p class="koppa-text-muted">
-              Core, routing, build tooling, and documentation are separate
-              capabilities. That keeps the framework small while still giving
-              teams a path from first component to a reactive application.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="home-section">
-      <div class="koppa-container koppa-stack">
-        <div class="home-section__header">
-          <p class="koppa-eyebrow">Performance Through Reduction</p>
-          <h2 class="home-section__title">Low overhead starts with a small runtime.</h2>
-          <p class="koppa-text-muted">
-            KoppaJS is built to keep runtime work constrained. The core
-            registers custom elements, runs reactive components, and leaves .kpa
-            parsing, TypeScript, Sass, and custom-element identity attributes to
-            the Vite plugin.
-          </p>
-        </div>
-        <div class="koppa-grid koppa-grid--3">
-          <article loop="item in performanceItems" class="koppa-card koppa-card--quiet">
-            <h3>{{ item.title }}</h3>
-            <p class="koppa-text-muted">{{ item.body }}</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="home-section">
-      <div class="koppa-container koppa-stack">
-        <div class="koppa-card koppa-card--quiet home-final-cta">
-          <p class="koppa-eyebrow">Intentional Architecture</p>
-          <h2>Modular where it matters. Explicit where it counts.</h2>
-          <p class="koppa-text-muted">
-            KoppaJS keeps architecture practical: every public capability should
-            have a clear purpose, every layer should be explainable, and every
-            application should remain readable after the first release.
-          </p>
-          <div class="home-hero__actions">
-            <a class="koppa-button koppa-button--primary" href="/learn" data-route="/learn">
-              Get Started
-            </a>
-            <a
-              class="koppa-button"
-              :href="docsOverviewHref"
-              :data-route="docsOverviewHref"
-            >
               Read the Docs
             </a>
           </div>
+          <div class="home-hero__setup">
+            <install-command></install-command>
+            <p class="home-hero__footnote">Node.js 22.12.0+ <span aria-hidden="true">/</span> Vite <span aria-hidden="true">/</span> TypeScript</p>
+          </div>
         </div>
       </div>
+      <section class="home-demo koppa-code-block" aria-label="Live component example">
+        <div class="koppa-code-block__header">
+          <span id="demo-file" class="home-demo__file">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 7-5 5 5 5M18 7l5 5-5 5M14 4l-4 16" />
+            </svg>
+            demo-counter.kpa
+          </span>
+          <button type="button" id="copy-demo" title="Copy component source" class="koppa-copy-button"
+            aria-labelledby="demo-file copy-demo" aria-live="polite">Copy</button>
+        </div>
+        <div class="home-demo__preview" ref="preview" onClick="traceUpdate">
+          <div class="home-demo__status">
+            <span>Live preview</span>
+            <samp>&lt;demo-counter&gt;</samp>
+          </div>
+          <div class="home-demo__stage">
+            <svg class="home-demo__traces" viewBox="0 0 640 160" preserveAspectRatio="none" fill="none" aria-hidden="true">
+              <path d="M0 22H90L148 80H492L550 138H640M0 80H112L152 120H204M436 40H488L528 80H640" />
+              <path d="M0 35H85L142 92H498L555 151H640M0 67H118L158 107H177M463 53H482L522 93H640" />
+              <circle cx="148" cy="80" r="3" /><circle cx="492" cy="80" r="3" />
+              <circle cx="204" cy="120" r="3" /><circle cx="436" cy="40" r="3" />
+            </svg>
+            <demo-counter aria-live="polite"></demo-counter>
+          </div>
+          <div class="home-demo__caption">
+            <ol class="home-demo__flow" aria-label="How a click updates the counter">
+              <li>Handler<samp>increment()</samp></li>
+              <li>State<samp>this.count++</samp></li>
+              <li>Binding<samp>{{ binding }}</samp></li>
+            </ol>
+            <h2>Try the counter.</h2>
+            <p>Each click adds one to <samp>count</samp>. The binding updates the text on the same button.</p>
+          </div>
+        </div>
+        <pre><code ref="source"></code></pre>
+      </section>
     </section>
-  </article>
+
+    <section class="home-story" aria-labelledby="story-heading">
+      <header class="home-story__heading">
+        <p class="koppa-eyebrow">Architecture</p>
+        <h2 id="story-heading">From your editor<br />to the browser.</h2>
+        <p>How does the browser know what to do with a tag like <code>&lt;demo-counter&gt;</code>?</p>
+        <a class="koppa-link" href="/architecture" data-route="/architecture">Explore the architecture <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="home-story__visual">
+        <img src="/visuals/source-to-screen-600.webp"
+          srcset="/visuals/source-to-screen-600.webp 600w, /visuals/source-to-screen-1200.webp 1200w"
+          sizes="(max-width: 799px) 90vw, 60vw" width="1200" height="800"
+          fetchpriority="low" decoding="async"
+          alt="A component source file passes through the build step into an interactive browser element." />
+        <p aria-hidden="true">.kpa <span>→</span> Vite <span>→</span> Custom element</p>
+      </div>
+      <ol class="home-story__steps">
+        <li><span>01</span><div><h3>Define the button.</h3><p>The template names the click handler. The TypeScript block below it defines the method and sets the initial count to zero.</p></div></li>
+        <li><span>02</span><div><h3>Import the file.</h3><p>The KoppaJS plugin for Vite turns the .kpa file into a JavaScript module your app can import.</p></div></li>
+        <li><span>03</span><div><h3>Register the tag.</h3><p>Choose a tag name with <code>Core.take()</code>. When you call <code>Core()</code>, KoppaJS defines the custom element. Each counter gets its own state.</p></div></li>
+      </ol>
+    </section>
+    <section class="home-foundations" aria-labelledby="foundations-heading">
+      <div class="home-foundations__intro">
+        <p class="koppa-eyebrow">Ecosystem</p>
+        <h2 id="foundations-heading">What works with Core?</h2>
+        <p>Core handles components, events and DOM updates. The Vite plugin compiles .kpa files. Router and the UI5 adapter are optional.</p>
+        <a class="koppa-link" href="/ecosystem" data-route="/ecosystem">Explore packages and tools <span aria-hidden="true">&nbsp;→</span></a>
+      </div>
+      <div class="home-feature-grid" role="group" aria-label="Framework features">
+        <a loop="item in productItems" class="home-feature-card" :data-icon="item.icon" :href="item.href" :data-route="item.href">
+          <span if="item.icon === 'runtime'" class="home-feature-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 64 58">
+              <path d="m4 36 28 15 28-15v5L32 56 4 41z" fill="currentColor" fill-opacity=".2" />
+              <path d="m4 36 28-15 28 15-28 15zM4 27l28-15 28 15-28 15z" fill="var(--panel)" />
+              <path d="M4 27l28-15 28 15-28 15z" fill="currentColor" fill-opacity=".3" />
+              <path d="M4 17 32 2l28 15-28 15z" fill="var(--panel)" />
+              <path d="M4 17 32 2l28 15-28 15z" fill="currentColor" fill-opacity=".17" />
+              <path d="m22 17 10-5 10 5-10 5z" fill="currentColor" />
+            </svg>
+          </span>
+          <span if="item.icon === 'elements'" class="home-feature-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 64 58">
+              <path d="M8 16 32 3l24 13v26L32 55 8 42z" fill="currentColor" fill-opacity=".08" />
+              <path d="M8 16 32 3l24 13-24 13z" fill="currentColor" fill-opacity=".35" />
+              <path d="M32 29v26L8 42V16z" fill="currentColor" fill-opacity=".17" />
+              <path d="m20 9.5 24 13v26m-24 0v-26l24-13M8 29l24 13 24-13" />
+              <path d="m32 29 12-6.5 12 6.5-12 6.5z" fill="currentColor" fill-opacity=".65" />
+            </svg>
+          </span>
+          <span if="item.icon === 'build'" class="home-feature-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 64 58">
+              <path d="M35 3 12 33h18l-5 22h7l23-33-6-3H37l5-14z" fill="currentColor" fill-opacity=".42" />
+              <path d="M35 3 12 33h18l-5 22 24-36H32l3-16z" fill="var(--panel)" />
+              <path d="M35 3 12 33h18l-5 22 24-36H32l3-16z" fill="currentColor" fill-opacity=".24" />
+              <path d="m18 13-9 12m41 12-8 11" />
+            </svg>
+          </span>
+          <span if="item.icon === 'extensions'" class="home-feature-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 64 58">
+              <path d="m5 21 12-7 12 7-12 7zm15 17 12-7 12 7-12 7zm15-17 12-7 12 7-12 7z" fill="currentColor" fill-opacity=".25" />
+              <path d="M5 21v10l12 7 12-7V21m6 0v10l12 7 12-7V21M20 38v10l12 7 12-7V38M17 28v10m30-10v10M32 45v10" />
+              <path d="m21 9 11-6 11 6v10l-11 6-11-6z" fill="var(--panel)" />
+              <path d="m21 9 11-6 11 6-11 6z" fill="currentColor" />
+              <path d="m21 9 11 6v10l-11-6z" fill="currentColor" fill-opacity=".46" />
+            </svg>
+          </span>
+          <h3>{{ item.title }} <span aria-hidden="true">→</span></h3>
+          <p>{{ item.body }}</p>
+        </a>
+      </div>
+    </section>
+    <section class="home-closing">
+      <h2>Build a counter with <em>+</em> and <em>−</em>.</h2>
+      <nav class="home-next" aria-label="Explore KoppaJS">
+        <a class="koppa-button koppa-button--primary" :href="firstComponentHref" :data-route="firstComponentHref">Build your first component <span aria-hidden="true">→</span></a>
+        <a href="/learn#starter-heading" data-route="/learn#starter-heading">Compare starters <span aria-hidden="true">→</span></a>
+        <a :href="githubHref" target="_blank" rel="noreferrer">View KoppaJS on GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </section>
+  </main>
 [/template]
 
 [ts]
   import { getDocumentationRouteMap } from "koppajs-documentation/routes";
-
+  import counterSource from "../components/demo-counter.kpa?raw";
   import { siteMeta } from "../site-config";
-  import {
-    homePerformanceCards,
-    homeProductCards,
-    homePromiseCards,
-  } from "../site-content";
+  import { homeProductCards } from "../site-content";
+  import { renderCounterSource } from "../counter-source";
+
+  const routes = getDocumentationRouteMap();
+  let traceTimer: number | undefined;
 
   return {
     state: {
-      docsOverviewHref: "/docs",
+      binding: "{{ count }}",
+      docsHref: routes["/"],
+      firstComponentHref: routes["/getting-started/first-component"],
       githubHref: siteMeta.githubOrgUrl,
-      productItems: homeProductCards,
-      promiseItems: homePromiseCards,
-      performanceItems: homePerformanceCards,
+      productItems: homeProductCards.map((item) => ({ ...item, href: routes[item.path] })),
     },
     methods: {
-      syncDocsLinks() {
-        const routeMap = getDocumentationRouteMap();
+      traceUpdate(event: MouseEvent) {
+        if (!(event.target instanceof Element) || !event.target.closest("button")) return;
 
-        this.docsOverviewHref = routeMap["/"] ?? "/docs";
+        const source = $refs.source;
+        // Repeat the short signal without clearing the sustained code highlight.
+        if (source.classList.contains("is-updating")) {
+          for (const pulse of $refs.preview.getAnimations({ subtree: true })) {
+            if (!(pulse instanceof CSSAnimation) || !["signal-wave", "signal-step"].includes(pulse.animationName)) continue;
+            pulse.currentTime = 0;
+            pulse.play();
+          }
+        }
+        source.classList.add("is-updating");
+        window.clearTimeout(traceTimer);
+        traceTimer = window.setTimeout(() => source.classList.remove("is-updating"), 1200);
       },
     },
-    created() {
-      this.syncDocsLinks();
+    mounted() {
+      renderCounterSource($refs.source, counterSource.trim());
+    },
+    beforeDestroy() {
+      window.clearTimeout(traceTimer);
     },
   };
 [/ts]

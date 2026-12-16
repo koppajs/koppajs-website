@@ -1,21 +1,25 @@
 [template]
-  <article class="site-page">
-    <section class="site-page__hero">
-      <div class="koppa-container site-page__hero-copy">
-        <p class="koppa-eyebrow">Not Found</p>
-        <h1 class="site-page__title">This route is not part of the KoppaJS website.</h1>
+  <main class="site-page">
+    <section class="site-page__hero site-page__hero--illustrated">
+      <div class="site-page__hero-copy">
+        <p class="koppa-eyebrow">Error 404</p>
+        <h1 class="site-page__title">Page not found.</h1>
         <p class="site-page__lead">
-          Return to the homepage, open the learning path, or move directly into the
-          documentation system.
+          Check the address, or browse the guides and API reference.
         </p>
 
         <div class="site-page__actions">
-          <a class="koppa-button koppa-button--primary" href="/" data-route="/">Go to home</a>
+          <a class="koppa-button koppa-button--primary" href="/" data-route="/">Go to homepage</a>
           <a class="koppa-button" :href="docsHref" :data-route="docsHref">Open docs</a>
         </div>
       </div>
+      <img class="site-page__illustration" width="1200" height="800"
+        src="/visuals/route-gap-600.webp"
+        srcset="/visuals/route-gap-600.webp 600w, /visuals/route-gap-1200.webp 1200w"
+        sizes="(max-width: 799px) min(100vw - 44px, 520px), min(52vw, 670px)"
+        alt="A blue route stops short of its destination marker." />
     </section>
-  </article>
+  </main>
 [/template]
 
 [ts]

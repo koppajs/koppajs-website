@@ -1,13 +1,9 @@
-import "./style.css";
-
-import { Core } from "@koppajs/koppajs-core";
+import { Core, whenComponentTreeReady } from "@koppajs/koppajs-core";
 import {
   KoppajsRouter,
   KOPPAJS_ROUTE_CHANGE_EVENT,
-  setDocumentDescription,
 } from "@koppajs/koppajs-router";
 import {
-  getDocumentationRouteMeta,
   installDocumentationRouteMap,
   normalizeRedirectedRouteUrl,
   registerDocumentation,
@@ -16,7 +12,7 @@ import {
 import { appRoutes } from "./app-routes";
 import { registerComponents } from "./components";
 import { registerPages } from "./pages";
-import { getSiteRouteMeta } from "./site-config";
+import "./style.css";
 
 const waitForOutlet = async (root: ParentNode): Promise<HTMLElement> =>
   new Promise<HTMLElement>((resolve, reject) => {
@@ -67,26 +63,86 @@ const router = new KoppajsRouter({
   root: document,
   basePath: import.meta.env.BASE_URL,
   scrollBehavior: "auto",
+  presentation: {
+    waitUntilReady: whenComponentTreeReady,
+    timeoutMs: 15_000,
+    onError(error, { to }) {
+      outlet.querySelector("[data-route-error]")?.remove();
+      const notice = document.createElement("div");
+      notice.dataset.routeError = "";
+      const message = document.createElement("p");
+      message.setAttribute("role", "alert");
+      message.textContent =
+        "The page could not be loaded. Please reload to try again.";
+      const hasPage = outlet.childElementCount > 0;
+      const action = document.createElement("button");
+      action.type = "button";
+      action.textContent = hasPage ? "Dismiss" : "Reload";
+      action.addEventListener("click", () => {
+        if (!hasPage) {
+          window.location.reload();
+          return;
+        }
+        notice.remove();
+        outlet.focus({ preventScroll: true });
+      });
+      notice.append(message, action);
+      outlet.append(notice);
+      console.error(`Route presentation failed for ${to.fullPath}.`, error);
+    },
+  },
+});
+
+const canonical = document.createElement("link");
+canonical.rel = "canonical";
+const openGraphUrl = document.createElement("meta");
+openGraphUrl.setAttribute("property", "og:url");
+const robots = document.createElement("meta");
+robots.name = "robots";
+robots.content = "noindex";
+
+window.addEventListener(KOPPAJS_ROUTE_CHANGE_EVENT, () => {
+  const route = router.getCurrentRoute();
+
+  // The router has already applied the resolved title and description.
+  for (const field of ["title", "description"] as const) {
+    const tags = document.head.querySelectorAll<HTMLMetaElement>(
+      `meta[property="og:${field}"], meta[name="twitter:${field}"]`,
+    );
+    for (const tag of tags) {
+      tag.content = route[field] ?? "";
+    }
+  }
+
+  if (route.record.path === "*") {
+    canonical.remove();
+    openGraphUrl.remove();
+    document.head.append(robots);
+    return;
+  }
+
+  robots.remove();
+  canonical.href = `https://koppajs.org${route.path}`;
+  openGraphUrl.content = canonical.href;
+  document.head.append(canonical, openGraphUrl);
+});
+
+// The router handles scrolling after presentation, including history restoration.
+router.onAfterNavigate(({ to, reason }) => {
+  // Native skip links also reach the router as popstate events.
+  if (to.hash === "#docs-article") {
+    outlet
+      .querySelector<HTMLElement>("main#docs-article")
+      ?.focus({ preventScroll: true });
+  } else if (
+    reason !== "popstate" &&
+    to.path === "/learn" &&
+    ["#setup", "#starter-heading", "#topics-heading"].includes(to.hash)
+  ) {
+    outlet.querySelector<HTMLElement>(to.hash)?.focus({ preventScroll: true });
+  }
 });
 
 router.init();
 normalizeRedirectedRouteUrl(router);
-syncWebsiteMetadata(router.getCurrentRoute().path);
 document.documentElement.lang = "en";
-
-window.addEventListener(KOPPAJS_ROUTE_CHANGE_EVENT, (event) => {
-  syncWebsiteMetadata(
-    (event as CustomEvent<{ path?: string }>).detail?.path ??
-      router.getCurrentRoute().path,
-  );
-});
-
-function syncWebsiteMetadata(path: string): void {
-  const metadata =
-    path === "/docs" || path.startsWith("/docs/")
-      ? getDocumentationRouteMeta(path)
-      : getSiteRouteMeta(path);
-
-  document.title = metadata.title;
-  setDocumentDescription(document, metadata.description);
-}

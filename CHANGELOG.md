@@ -21,6 +21,50 @@ Changes will only appear here when they:
 
 ---
 
+## [0.0.3] - Website Redesign and Embedded Guides
+
+**2026-12-16**
+
+The redesigned website connects a live component on the homepage to a working
+starter project and the guides from `koppajs-documentation` `v0.0.6`.
+
+### Changed
+
+- Paired the homepage counter with its copyable `.kpa` source. Each click
+  highlights the handler, state update and binding. Architecture demonstrates
+  the same flow with two independent counters.
+- Rebuilt Learn around project creation, startup and a first edit. Added
+  responsive previews of the Minimal and Router starters, section shortcuts
+  and a linked topic index.
+- Grouped the eleven public repositories into Framework Packages, Developer
+  Tools and Supporting Projects using the documentation catalog. The footer
+  lists only framework packages.
+- Updated navigation, typography and illustrations across the site. Added
+  larger touch targets, keyboard focus feedback and reduced-motion support.
+- Made guide topics accessible while scrolling on mobile. Tables reflow on
+  narrow screens. Code blocks use syntax colors, aligned headers and original
+  file names, with visual wrapping that preserves the copied source.
+- Added canonical URLs and social metadata per route, a `noindex` fallback,
+  structured website data, a sitemap and `robots.txt`.
+- Switched to staged route presentation with Core 3.1 and Router 0.2.1.
+  Local guide development can opt into `docs-workspace` mode. Standard builds
+  always use the released documentation archive.
+- Updated to Vite 8, the KoppaJS Vite plugin 2.0.1, TypeScript 6, ESLint 10,
+  Vitest 5 and jsdom 31. Website development now requires Node.js
+  `^22.22.2 || ^24.15.0 || >=26.0.0`.
+
+### Fixed
+
+- Restored trailing-slash routes and navigation from embedded articles.
+  Prevented footer flashes on startup, added a reload action for initial
+  timeouts and kept the current page usable when later navigation fails.
+- Preserved state and focus when skipping navigation and using the clipboard
+  fallback. The installation guide offers separate npm and npx copy actions.
+- Kept long links, API signatures and legal tables readable across breakpoints.
+  Released unused starter image templates after navigation.
+
+---
+
 ## [0.0.2] - Product Positioning Refresh
 
 **2026-06-24**

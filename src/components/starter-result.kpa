@@ -1,0 +1,46 @@
+[template]
+  <aside if="example" class="starter-result" aria-labelledby="starter-result-title">
+    <div>
+      <p class="koppa-eyebrow">{{ example.title }} starter</p>
+      <h2 id="starter-result-title">{{ example.resultTitle }}</h2>
+      <p>{{ example.resultText }}</p>
+    </div>
+    <a class="starter-shot" :href="example.result.full" :aria-label="'Open ' + example.title + ' result screenshot (new tab)'" target="_blank" rel="noreferrer">
+      <picture>
+        <source :media="example.result.narrow.media" :srcset="example.result.narrow.src"
+          :width="example.result.narrow.width" :height="example.result.narrow.height" />
+        <img width="1200" height="960" loading="lazy" decoding="async"
+          sizes="auto, (max-width: 799px) 94vw, min(44vw, 600px)"
+          :srcset="example.result.srcset" :src="example.result.src" :alt="example.result.alt" />
+      </picture>
+      <span>Open desktop screenshot <span aria-hidden="true">↗</span></span>
+    </a>
+  </aside>
+[/template]
+
+[ts]
+  import { KOPPAJS_ROUTE_CHANGE_EVENT } from "@koppajs/koppajs-router";
+  import { getDocumentationRouteMap } from "koppajs-documentation/routes";
+  import { starterExamples } from "../site-content";
+
+  const routes = getDocumentationRouteMap();
+  const currentExample = () => {
+    const path = window.location.pathname.replace(/\/+$/, "");
+    return starterExamples.find((item) => routes[item.guide] === path) ?? null;
+  };
+
+  return {
+    state: { example: currentExample() },
+    methods: {
+      syncExample() {
+        this.example = currentExample();
+      },
+    },
+    mounted() {
+      window.addEventListener(KOPPAJS_ROUTE_CHANGE_EVENT, this.syncExample);
+    },
+    beforeDestroy() {
+      window.removeEventListener(KOPPAJS_ROUTE_CHANGE_EVENT, this.syncExample);
+    },
+  };
+[/ts]

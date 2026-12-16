@@ -71,8 +71,8 @@ The website is intentionally **marketing-first** rather than documentation-first
 It is responsible for:
 
 - explaining why KoppaJS exists and what kind of teams it fits
-- presenting the official ecosystem around core, router, the Vite plugin, and
-  documentation releases
+- distinguishing Framework Packages, Developer Tools and Supporting Projects
+  using only public KoppaJS repositories
 - creating a clear entry path for new users without duplicating full docs
 - making support and contribution paths explicit through the public repositories
 
@@ -92,9 +92,9 @@ The site uses the same ecosystem it promotes:
 - Vitest for repository-local unit coverage
 - Playwright for browser navigation and built-preview verification
 
-Local requirements:
+Local requirements for developing this website:
 
-- Node.js >= 22
+- Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`
 - npm >= 10
 
 ---
@@ -103,10 +103,10 @@ Local requirements:
 
 The current route baseline includes:
 
-- `/` for the main product, Core runtime, package, and release overview
-- `/learn` for structured entry paths into the documentation system
-- `/architecture` for the website/docs boundary and system ownership map
-- `/ecosystem` for the official package landscape
+- `/` for the product overview, copyable starter command, feature links, and live component
+- `/learn` for npm setup, a first counter edit, a visual comparison of Minimal and Router, and a linked topic index
+- `/architecture` for two independent live counters and the runtime/build boundary
+- `/ecosystem` for public repositories by role and a Minimal versus Router comparison
 - `/about` for project intent and non-goals
 - `/support` for contribution, issue, documentation, and pull request paths
 - `/docs/*` for the embedded documentation application
@@ -129,6 +129,13 @@ Start the local site:
 npm run dev
 ```
 
+To preview a local documentation change before tagging it, install dependencies
+in the sibling `../koppajs-documentation` checkout and run
+`npm run dev -- --mode docs-workspace` here. This resolves the documentation
+entry points from that checkout. Ordinary development, CI and release builds
+continue to use the pinned GitHub archive. Release the documentation first,
+then update the website dependency and lockfile as described in `RELEASE.md`.
+
 Run the main quality gate:
 
 ```bash
@@ -148,9 +155,10 @@ npm run test:browser
 
 The website now serves as the public product surface for KoppaJS:
 
-- a routed KoppaJS application with a dark-first design system shared with the documentation package
+- a routed KoppaJS application with a shared dark theme for the site, code samples and embedded docs
 - a focused public route structure for product framing, architecture, ecosystem, support, and legal pages
-- embedded documentation mounted through the exported documentation contract instead of website-owned reimplementation
+- embedded documentation mounted through its exported contract, with a collapsible topic index on narrow screens
+- normalized canonical URLs and social metadata for resolved routes; unknown routes use `noindex` after routing
 - local unit and browser test coverage plus CI validation on Node 22 and 24
 
 The dedicated documentation repo remains the right place for deep reference

@@ -3,15 +3,84 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/geist-sans/files/geist-sans-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <meta
       name="description"
-      content="KoppaJS is a marketing-first official website for the framework ecosystem, philosophy, and support paths."
+      content="Build reactive web apps with KoppaJS. See a live .kpa component, follow a click from state to the DOM and start a Vite project with TypeScript."
     />
     <link rel="icon" type="image/png" href="/koppajs-logo-icon.png" />
     <link rel="apple-touch-icon" href="/koppajs-logo-icon.png" />
-    <title>KoppaJS</title>
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#070b12" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KoppaJS" />
+    <meta
+      property="og:title"
+      content="KoppaJS · JavaScript framework for custom elements"
+    />
+    <meta
+      property="og:description"
+      content="Build reactive web apps with KoppaJS. See a live .kpa component, follow a click from state to the DOM and start a Vite project with TypeScript."
+    />
+    <meta
+      property="og:image"
+      content="https://koppajs.org/koppajs-logo-icon.png"
+    />
+    <meta property="og:image:alt" content="KoppaJS logo" />
+    <meta name="twitter:image:alt" content="KoppaJS logo" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "KoppaJS",
+        "url": "https://koppajs.org/"
+      }
+    </script>
+    <meta
+      name="twitter:title"
+      content="KoppaJS · JavaScript framework for custom elements"
+    />
+    <meta
+      name="twitter:description"
+      content="Build reactive web apps with KoppaJS. See a live .kpa component, follow a click from state to the DOM and start a Vite project with TypeScript."
+    />
+    <meta
+      name="twitter:image"
+      content="https://koppajs.org/koppajs-logo-icon.png"
+    />
+    <title>KoppaJS · JavaScript framework for custom elements</title>
   </head>
   <body>
+    <noscript>
+      <p>
+        KoppaJS uses JavaScript to display this website. Enable JavaScript to
+        browse the guides, or visit
+        <a href="https://github.com/koppajs"
+          >the KoppaJS repositories on GitHub</a
+        >.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

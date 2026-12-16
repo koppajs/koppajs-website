@@ -2,17 +2,16 @@
   <footer class="site-footer">
     <div class="koppa-container site-footer__grid">
       <section class="site-footer__block site-footer__block--brand">
-        <p class="koppa-eyebrow">KoppaJS</p>
-        <h2 class="site-footer__title">Clear frontends, fewer surprises.</h2>
-        <p class="koppa-text-muted">
-          A pragmatic, focused, component-first framework for reactive web
-          applications that need less hidden behavior, more control, and a
-          runtime focused on custom-element Components.
-        </p>
+        <a class="brand-mark" href="/" data-route="/" aria-label="KoppaJS home">
+          <img class="brand-mark__logo" :src="logoTextSrc" alt="KoppaJS" width="132" height="38" />
+        </a>
+        <nav class="site-footer__legal" aria-label="Legal">
+          <a loop="item in legalItems" class="site-footer__link" :href="item.path" :data-route="item.path">{{ item.label }}</a>
+        </nav>
       </section>
 
       <section class="site-footer__block">
-        <p class="koppa-eyebrow">Navigate</p>
+        <p class="koppa-eyebrow">Project</p>
         <a
           loop="item in footerItems"
           class="site-footer__link"
@@ -36,7 +35,7 @@
       </section>
 
       <section class="site-footer__block">
-        <p class="koppa-eyebrow">Official Packages</p>
+        <p class="koppa-eyebrow">Framework Packages</p>
         <a
           loop="item in packageItems"
           class="site-footer__link"
@@ -53,21 +52,22 @@
 
 [ts]
   import { getDocumentationNavigationItems } from "koppajs-documentation/routes";
-  import { ecosystemPackages } from "koppajs-documentation/ecosystem";
+  import { frameworkPackages } from "../public-projects";
 
-  import { footerNavigation } from "../site-config";
+  import { footerNavigation, legalNavigation, siteMeta } from "../site-config";
 
   return {
     state: {
+      logoTextSrc: siteMeta.logoTextSrc,
+      legalItems: legalNavigation,
       footerItems: footerNavigation,
       docsItems: [],
-      packageItems: ecosystemPackages,
+      packageItems: frameworkPackages.map((item) => ({ name: item.packageName, href: item.repository })),
     },
     created() {
-      this.docsItems = getDocumentationNavigationItems().map((item) => ({
-        label: item.label,
-        href: item.href,
-      }));
+      this.docsItems = getDocumentationNavigationItems().filter((item) =>
+        ["/overview", "/getting-started", "/core-concepts", "/examples", "/api", "/packages", "/faq"].includes(item.path),
+      );
     },
   };
 [/ts]
